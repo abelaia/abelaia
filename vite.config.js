@@ -113,7 +113,14 @@ export default defineConfig(({ mode }) => {
     base: single ? './' : '/',
     plugins: [vue(), single && viteSingleFile(), !single && seoPages()],
     publicDir: single ? false : 'public',
-    define: { __EMBEDDED_IMAGES__: single ? JSON.stringify(embeddedImages()) : 'null' },
+    define: {
+      __EMBEDDED_IMAGES__: single ? JSON.stringify(embeddedImages()) : 'null',
+      __FAVICONS__: single
+        ? JSON.stringify(Object.fromEntries(['favicon.svg', 'favicon-light.svg'].map((file) => [
+            file, 'data:image/svg+xml;base64,' + readFileSync(join('public', file)).toString('base64'),
+          ])))
+        : 'null',
+    },
     build: { outDir: single ? 'dist-single' : 'dist' },
   }
 })

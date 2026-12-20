@@ -49,6 +49,9 @@ try {
 } catch {}
 function applyTheme() {
   document.documentElement.dataset.theme = daylight.value ? 'light' : 'dark'
+  const icon = document.querySelector('link[rel="icon"]')
+  const file = daylight.value ? 'favicon-light.svg' : 'favicon.svg'
+  if (icon) icon.href = import.meta.env.MODE === 'single' ? __FAVICONS__[file] : '/' + file
 }
 function toggleTheme() {
   daylight.value = !daylight.value
@@ -255,8 +258,9 @@ function follow(e) {
         <section id="stack" class="toolkit" aria-labelledby="stack-title">
           <h2 id="stack-title">Стек проектов</h2>
           <ul>
-            <li v-for="id in toolkit" :key="id">
-              <img :src="logos[id]" alt="" width="42" height="42" />{{ labels[id] }}
+            <li v-for="id in toolkit" :key="id" @pointermove="follow">
+              <span class="lens"><img :src="logos[id]" alt="" width="42" height="42" /></span>
+              {{ labels[id] }}
             </li>
           </ul>
         </section>
