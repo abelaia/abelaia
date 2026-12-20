@@ -1054,6 +1054,57 @@ $ease: cubic-bezier(0.22, 0.74, 0.18, 1);
     color: #171932;
   }
 }
+.toolkit .lens {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  pointer-events: none;
+  &::before, &::after {
+    content: '';
+    position: absolute;
+    inset: -23%;
+    border-radius: 48% 52% 43% 57% / 56% 45% 55% 44%;
+    opacity: 0;
+  }
+  &::before {
+    z-index: -1;
+    background: radial-gradient(ellipse at 32% 5%, #fff8, transparent 33%),
+      linear-gradient(140deg, #9fbaff38, #b997ff14 55%, #93daff56);
+    box-shadow: inset 1px 1px 2px #ffffffce, inset -1px -2px 3px #98a0ff91,
+      0 7px 15px #38379022;
+  }
+  &::after {
+    background: linear-gradient(112deg, transparent 36%, #ffffff96 49%, transparent 58%) 100% 0 / 300% 100%;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .toolkit li {
+    .lens::before, .lens img {
+      transition: transform .42s cubic-bezier(.18,.8,.2,1), opacity .24s;
+    }
+    &:hover .lens {
+      &::before {
+        opacity: 1;
+        transform: translate(calc(var(--x, 0) * -10px), calc(var(--y, 0) * -9px))
+          rotate(calc(24deg + var(--x, 0) * 55deg));
+      }
+      img {
+        transform: perspective(200px) translate(calc(var(--x, 0) * 11px), calc(var(--y, 0) * 10px))
+          rotateX(calc(var(--y, 0) * -26deg)) rotateY(calc(var(--x, 0) * 26deg)) scale(.92);
+      }
+      &::after { animation: lens-glint .72s ease-out; }
+    }
+  }
+}
+
+@keyframes lens-glint {
+  0% { opacity: 0; background-position: 100% 0; }
+  40% { opacity: .8; }
+  100% { opacity: 0; background-position: 0 0; }
+}
+
 .home .toolkit {
   margin-bottom: clamp(72px, 9vw, 162px);
   ul {

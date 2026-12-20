@@ -22,6 +22,8 @@ const toolkit = [
 ]
 import { computed, ref, onUnmounted, nextTick, onMounted } from 'vue'
 import { cases } from './data/stories'
+import { applySeo, caseHref, homeHref } from './seo'
+import { pageById } from './data/seo'
 import CasePage from './components/CasePage.vue'
 import Showpiece from './components/Showpiece.vue'
 import ActionLink from './components/ActionLink.vue'
@@ -47,6 +49,9 @@ try {
 } catch {}
 function applyTheme() {
   document.documentElement.dataset.theme = daylight.value ? 'light' : 'dark'
+  const icon = document.querySelector('link[rel="icon"]')
+  const file = daylight.value ? 'favicon-light.svg' : 'favicon.svg'
+  if (icon) icon.href = import.meta.env.MODE === 'single' ? __FAVICONS__[file] : '/' + file
 }
 function toggleTheme() {
   daylight.value = !daylight.value
@@ -58,40 +63,89 @@ function toggleTheme() {
 applyTheme()
 const menu = ref(false)
 const hash = ref(location.hash)
-const find = () => cases.findIndex((p) => hash.value === '#case/' + p.id)
+const path = ref(location.pathname)
+const find = () => {
+  const fromPath = path.value.match(/^\/case\/([^/]+)\/?$/)?.[1]
+  const fromHash = hash.value.match(/^#case\/([^/]+)$/)?.[1]
+  return cases.findIndex((p) => p.id === (fromPath || fromHash))
+}
 const position = computed(find)
 const current = computed(() => cases[position.value])
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 let last = '',
-  offset = 0
+  offset = 0,
+  ready = false,
+  lastHit = ''
 function remember(id) {
   last = id
   offset = scrollY
 }
+function caseIdFromLocation() {
+  return (
+    location.pathname.match(/^\/case\/([^/]+)\/?$/)?.[1] ||
+    location.hash.match(/^#case\/([^/]+)$/)?.[1] ||
+    ''
+  )
+}
 async function route() {
   const was = current.value
+  const legacy = location.hash.match(/^#case\/([^/]+)$/)
+  if (legacy && import.meta.env.MODE !== 'single') {
+    history.replaceState({}, '', caseHref(legacy[1]))
+  }
+  const bare = location.pathname.match(/^\/case\/([^/]+)$/)
+  if (bare) history.replaceState({}, '', '/case/' + bare[1] + '/')
   hash.value = location.hash
+  path.value = location.pathname
   await nextTick()
-  document.title = (current.value?.name || 'Алина') + ' — Frontend-разработчик'
+  applySeo(current.value || pageById())
+  const hitUrl = location.pathname + location.search
+  if (ready && hitUrl !== lastHit && typeof ym === 'function') ym(115233779, 'hit', location.href)
+  lastHit = hitUrl
+  ready = true
   if (current.value) {
     window.scrollTo({ top: 0, behavior: 'instant' })
     document.querySelector('.caseNav button')?.focus({ preventScroll: true })
   } else if (was && last && (!hash.value || hash.value === '#work' || hash.value === '#stack')) {
     window.scrollTo({ top: offset, behavior: 'instant' })
     document.getElementById(last)?.focus({ preventScroll: true })
-  } else document.getElementById(hash.value.slice(1))?.scrollIntoView()
+  } else if (hash.value) document.getElementById(hash.value.slice(1))?.scrollIntoView()
 }
 function windowTop() {
   window.scrollTo({ top: 0, behavior: reduce.matches ? 'instant' : 'smooth' })
 }
+function go(url) {
+  history.pushState({}, '', url)
+  route()
+}
 function back() {
-  location.hash = 'work'
+  go(homeHref('work'))
+}
+function followLink(e) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+  const link = e.target.closest('a[href]')
+  if (!link || link.target === '_blank') return
+  const url = new URL(link.href, location.origin)
+  if (url.origin !== location.origin) return
+  if (import.meta.env.MODE === 'single') return
+  if (url.pathname !== '/' && !url.pathname.startsWith('/case/')) return
+  e.preventDefault()
+  go(url.pathname + url.search + url.hash)
 }
 onMounted(() => {
   window.addEventListener('hashchange', route)
+  window.addEventListener('popstate', route)
+  document.addEventListener('click', followLink)
+  if (!caseIdFromLocation() && location.pathname !== '/' && import.meta.env.MODE !== 'single') {
+    history.replaceState({}, '', '/' + location.search + location.hash)
+  }
   route()
 })
-onUnmounted(() => window.removeEventListener('hashchange', route))
+onUnmounted(() => {
+  window.removeEventListener('hashchange', route)
+  window.removeEventListener('popstate', route)
+  document.removeEventListener('click', followLink)
+})
 function follow(e) {
   if (reduce.matches || e.pointerType !== 'mouse') return
   const el = e.currentTarget,
@@ -113,10 +167,10 @@ function follow(e) {
     <div id="top" class="landingFlow">
       <div v-pin-cover class="opening" :class="{ daylight }" @keydown.esc="menu = false">
         <header>
-          <a class="brand" href="#top" @click="menu = false">abelaia<span>.</span></a>
+          <a class="brand" :href="homeHref('top')" @click="menu = false">abelaia<span>.</span></a>
           <nav id="sections" :class="{ expanded: menu }" @click="menu = false">
-            <a href="#about">Обо мне</a><a href="#work">Портфолио</a><a href="#stack">Стек</a
-            ><a href="#contact">Контакты</a>
+            <a :href="homeHref('about')">Обо мне</a><a :href="homeHref('work')">Портфолио</a
+            ><a :href="homeHref('stack')">Стек</a><a :href="homeHref('contact')">Контакты</a>
           </nav>
           <div class="headerTools">
             <ThemeSwitch :daylight="daylight" @toggle="toggleTheme" />
@@ -132,10 +186,10 @@ function follow(e) {
         <section class="hero" @click="menu = false">
           <div class="intro">
             <h1>Алина</h1>
-            <p>Frontend-разработчик</p>
+            <p>Веб-разработчик</p>
             <div class="heroLinks">
               <ActionLink href="https://t.me/alina_belayaa" icon="plane" label="Написать в Telegram" />
-              <a class="toWork" href="#work">Мои работы <Icon name="next" /></a>
+              <a class="toWork" :href="homeHref('work')">Мои работы <Icon name="next" /></a>
             </div>
           </div>
           <Keyring />
@@ -154,7 +208,7 @@ function follow(e) {
             </figure>
             <div class="bio">
               <p>
-                Я Алина, живу в Ростове-на-Дону. Работаю фронтенд-разработчиком в банке. Делаю сайты,
+                Я Алина, живу в Ростове-на-Дону. Работаю веб-разработчиком в банке. Делаю сайты,
                 личные кабинеты и мини-приложения для Telegram.
               </p>
               <p>
@@ -185,7 +239,7 @@ function follow(e) {
               :id="p.id"
               class="project"
               :class="p.id + '-tile'"
-              :href="'#case/' + p.id"
+              :href="caseHref(p.id)"
               @click="remember(p.id)"
               @pointermove="follow"
               v-reveal
@@ -204,8 +258,9 @@ function follow(e) {
         <section id="stack" class="toolkit" aria-labelledby="stack-title">
           <h2 id="stack-title">Стек проектов</h2>
           <ul>
-            <li v-for="id in toolkit" :key="id">
-              <img :src="logos[id]" alt="" width="42" height="42" />{{ labels[id] }}
+            <li v-for="id in toolkit" :key="id" @pointermove="follow">
+              <span class="lens"><img :src="logos[id]" alt="" width="42" height="42" /></span>
+              {{ labels[id] }}
             </li>
           </ul>
         </section>
@@ -234,7 +289,7 @@ function follow(e) {
         <span>Алина · Ростов-на-Дону</span
         ><a href="https://github.com/abelaia" target="_blank" rel="noopener"
           >GitHub <Icon name="out" /></a
-        ><a :href="current ? '#case/' + current.id : '#top'" @click.prevent="windowTop"
+        ><a :href="current ? caseHref(current.id) : homeHref('top')" @click.prevent="windowTop"
           >Наверх <Icon name="up"
         /></a>
       </div>

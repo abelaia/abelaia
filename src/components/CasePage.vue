@@ -5,6 +5,7 @@ import Showpiece from './Showpiece.vue'
 import Icon from './Icon.vue'
 import ActionLink from './ActionLink.vue'
 import Button from 'primevue/button'
+import { caseHref } from '../seo'
 const props = defineProps({ p: Object, next: Object })
 const emit = defineEmits(['back'])
 const viewer = ref(),
@@ -48,7 +49,7 @@ onUnmounted(() => window.removeEventListener('keydown', esc))
       <div class="caseTools">
         <span>{{ p.number }} / 05</span><slot />
       </div>
-      <a :href="'#case/' + next.id">Далее <Icon name="next" /></a>
+      <a :href="caseHref(next.id)">Далее <Icon name="next" /></a>
     </header>
     <main>
       <section class="lead">
@@ -123,7 +124,7 @@ onUnmounted(() => window.removeEventListener('keydown', esc))
           </div>
         </section>
       </div>
-      <a class="nextCase" :href="'#case/' + next.id">
+      <a class="nextCase" :href="caseHref(next.id)">
         <div class="peek" :class="next.id + '-tile'">
           <template v-if="next.id === 'dizi'"
             ><img v-for="i in [1, 0, 2]" :key="i" :src="next.slides[i].src" alt="" /></template

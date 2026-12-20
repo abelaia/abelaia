@@ -5,6 +5,7 @@ import { cases } from '../data/stories'
 import logos from '../data/logos.json'
 import '../styles/motion.scss'
 import Icon from './Icon.vue'
+import { caseHref } from '../seo'
 defineEmits(['visit'])
 const props = defineProps({ project: String })
 import { labels } from '../data/tech'
@@ -176,7 +177,7 @@ onUnmounted(() => {
             ><img :src="logos[id]" alt="" />{{ labels[id] }}</span
           >
         </div>
-        <a v-if="!project" @click="$emit('visit')" :href="'#case/' + p.id"
+        <a v-if="!project" @click="$emit('visit')" :href="caseHref(p.id)"
           >Смотреть кейс <Icon name="out"
         /></a>
       </div>
