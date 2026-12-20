@@ -1,0 +1,16 @@
+export const labels = {
+  react: 'React',
+  typescript: 'TypeScript',
+  sass: 'SCSS',
+  vitejs: 'Vite',
+  vue: 'Vue 3',
+  javascript: 'JavaScript',
+  pinia: 'Pinia',
+  'nuxt-icon': 'Nuxt',
+  'drizzle-orm-icon': 'Drizzle ORM',
+  go: 'Go',
+  postgresql: 'PostgreSQL',
+  'tailwindcss-icon': 'Tailwind CSS',
+  vueuse: 'VueUse',
+  vitest: 'Vitest',
+}
