@@ -1092,7 +1092,7 @@ $ease: cubic-bezier(0.22, 0.74, 0.18, 1);
       }
       img {
         transform: perspective(200px) translate(calc(var(--x, 0) * 11px), calc(var(--y, 0) * 10px))
-          rotateX(calc(var(--y, 0) * -26deg)) rotateY(calc(var(--x, 0) * 26deg)) scale(.92);
+          rotateX(calc(var(--y, 0) * -26deg)) rotateY(calc(var(--x, 0) * 26deg)) scale(1.09);
       }
       &::after { animation: lens-glint .72s ease-out; }
     }
@@ -1155,7 +1155,7 @@ $ease: cubic-bezier(0.22, 0.74, 0.18, 1);
   --tab-ink: #191a2b;
   --active-bed: #191a2b;
   --active-ink: #fff;
-  --control-radius: 16px;
+  --ui-radius: 12px;
   --control-shadow: 0 6px 24px #1919340c, inset 0 0 0 1px #17163315;
 }
 :root[data-theme='dark'] {
@@ -1175,7 +1175,7 @@ $ease: cubic-bezier(0.22, 0.74, 0.18, 1);
   gap: 4px;
   box-shadow: var(--control-shadow);
   button[aria-pressed] {
-    border-radius: var(--control-radius);
+    border-radius: var(--ui-radius);
     color: var(--tab-ink);
   }
   button[aria-pressed='true'] {
@@ -1206,7 +1206,7 @@ $ease: cubic-bezier(0.22, 0.74, 0.18, 1);
 #contact .channels .glyph:first-child {
   background: var(--active-bed);
   color: var(--active-ink);
-  border-radius: var(--control-radius);
+  border-radius: var(--ui-radius);
   corner-shape: superellipse(1.6);
   box-shadow: 0 3px 9px #0808281a;
   filter: none;
@@ -1225,7 +1225,7 @@ $ease: cubic-bezier(0.22, 0.74, 0.18, 1);
   }
 }
 #contact .sign a {
-  border-radius: var(--control-radius);
+  border-radius: var(--ui-radius);
   padding-inline: 14px;
   gap: 10px;
   white-space: nowrap;
@@ -1246,4 +1246,75 @@ $ease: cubic-bezier(0.22, 0.74, 0.18, 1);
   #work .bar h2 {
     font-size: min(10vw, 50px);
   }
+}
+
+.home .toolkit li.visible { animation: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .home .toolkit li.visible .lens {
+    animation: stack-wave .65s calc(var(--beat) * 65ms) both;
+  }
+  .home .toolkit li.responding .lens {
+    animation: stack-touch .62s cubic-bezier(.2,.72,.26,1);
+  }
+  .home .toolkit li.responding .lens::after {
+    animation: lens-glint .72s ease-out;
+  }
+  #about.visible .sticker {
+    transform-origin: 20% 20%;
+    animation: pointer-arrival 1.12s .18s both;
+  }
+  #about .photo.responding .sticker {
+    animation: pointer-click .78s both;
+  }
+}
+
+@keyframes stack-wave {
+  0% { translate: 0 12px; rotate: -9deg; opacity: .48; }
+  52% { translate: 0 -7px; rotate: 4deg; opacity: 1; }
+  78% { translate: 0 2px; rotate: -2deg; }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+@keyframes stack-touch {
+  0% { translate: 0 0; }
+  30% { translate: 0 -9px; rotate: -9deg; }
+  58% { translate: 0 1px; rotate: 5deg; }
+  100% { translate: 0 0; rotate: 0deg; }
+}
+@keyframes pointer-arrival {
+  0% { transform: translate(22%, 18%) rotate(16deg); opacity: 0; }
+  45% { transform: translate(-12%, -10%) rotate(-6deg); opacity: 1; }
+  63% { transform: translate(-12%, -10%) scale(.82); }
+  78% { transform: translate(-8%, -6%) scale(1.06); }
+  100% { transform: none; }
+}
+@keyframes pointer-click {
+  0%, 100% { transform: none; }
+  35% { transform: translate(-16%, -16%) rotate(-8deg); }
+  48% { transform: translate(-16%, -16%) scale(.8); }
+  68% { transform: translate(-10%, -8%) scale(1.06); }
+}
+
+// Shared geometry takes precedence over page and breakpoint styles.
+#app :is(
+  button:not(.charm),
+  .action, .toWork, .switch, .menuBtn,
+  .expanded, .rail, .desk, .caseNav a, .nextCase > .glyph,
+  .channels a, .channels a > .glyph:first-child, .sign a, .context a,
+  .project, .art, .art img:not(.car), .photo, .photo img:first-child, .bio,
+  .lead, .brief aside, .stackLayout, .monitor, .choices span, .snippet,
+  .nextCase, .peek, .spread, .spread img, .spread button span, .chapterNav
+),
+#app .switch::before,
+#app #about::before,
+#app #about::after,
+#app .exhibit::before {
+
+  border-radius: var(--ui-radius) !important;
+  corner-shape: round !important;
+}
+
+#app .aboutWrap::before, #app #contact {
+  border-radius: var(--ui-radius) var(--ui-radius) 0 0;
+  corner-shape: round;
 }

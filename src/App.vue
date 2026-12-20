@@ -146,6 +146,13 @@ onUnmounted(() => {
   window.removeEventListener('popstate', route)
   document.removeEventListener('click', followLink)
 })
+function animateDetail(event) {
+  if (reduce.matches) return
+  const item = event.currentTarget
+  item.classList.remove('responding')
+  void item.offsetWidth
+  item.classList.add('responding')
+}
 function follow(e) {
   if (reduce.matches || e.pointerType !== 'mouse') return
   const el = e.currentTarget,
@@ -199,7 +206,10 @@ function follow(e) {
         <div class="aboutWrap">
           <section id="about" v-reveal>
             <h2>Обо мне</h2>
-            <figure class="photo">
+            <figure
+              class="photo"
+              @pointerenter="animateDetail"
+            >
               <img :src="image('profile/alina.png')" alt="Алина" /><img
                 class="sticker"
                 :src="image('profile/pointer.png')"
@@ -258,7 +268,14 @@ function follow(e) {
         <section id="stack" class="toolkit" aria-labelledby="stack-title">
           <h2 id="stack-title">Стек проектов</h2>
           <ul>
-            <li v-for="id in toolkit" :key="id" @pointermove="follow">
+            <li
+              v-for="(id, index) in toolkit"
+              :key="id"
+              v-reveal
+              :style="{ '--beat': index % 7 }"
+              @pointerenter="animateDetail"
+              @pointermove="follow"
+            >
               <span class="lens"><img :src="logos[id]" alt="" width="42" height="42" /></span>
               {{ labels[id] }}
             </li>
