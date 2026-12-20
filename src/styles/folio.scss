@@ -1318,3 +1318,15 @@ $ease: cubic-bezier(0.22, 0.74, 0.18, 1);
   border-radius: var(--ui-radius) var(--ui-radius) 0 0;
   corner-shape: round;
 }
+
+// Keep the nested screens proportional to their thumbnail in list view.
+.home .collection.rows .project .art {
+  --ui-radius: 6px;
+
+  img {
+    --ui-radius: 2px;
+  }
+  img.device {
+    --ui-radius: 4px;
+  }
+}
