@@ -3,8 +3,48 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex,nofollow" />
-    <title>Алина — Frontend-разработчик</title>
+    <meta name="robots" content="index,follow" />
+    <meta
+      name="description"
+      content="Портфолио Алины, веб-разработчика из Ростова-на-Дону. Сайты, личные кабинеты и Telegram Mini App на Vue, Nuxt и JavaScript."
+    />
+    <meta name="author" content="Алина" />
+    <link rel="canonical" href="https://abelaia.ru/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content="Алина — веб-разработчик" />
+    <meta property="og:title" content="Алина — веб-разработчик" />
+    <meta
+      property="og:description"
+      content="Портфолио Алины, веб-разработчика из Ростова-на-Дону. Сайты, личные кабинеты и Telegram Mini App на Vue, Nuxt и JavaScript."
+    />
+    <meta property="og:url" content="https://abelaia.ru/" />
+    <meta property="og:image" content="https://abelaia.ru/images/profile/alina.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Алина — веб-разработчик" />
+    <meta
+      name="twitter:description"
+      content="Портфолио Алины, веб-разработчика из Ростова-на-Дону. Сайты, личные кабинеты и Telegram Mini App на Vue, Nuxt и JavaScript."
+    />
+    <meta name="twitter:image" content="https://abelaia.ru/images/profile/alina.png" />
+    <title>Алина — веб-разработчик</title>
+    <script type="application/ld+json" id="seo-data">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Алина",
+        "url": "https://abelaia.ru/",
+        "jobTitle": "Веб-разработчик",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Ростов-на-Дону",
+          "addressCountry": "RU"
+        },
+        "email": "abelaia@sfedu.ru",
+        "sameAs": ["https://github.com/abelaia", "https://t.me/alina_belayaa"]
+      }
+    </script>
     <!-- Yandex.Metrika counter -->
     <script type="text/javascript">
       if (location.hostname === 'abelaia.ru' || location.hostname === 'www.abelaia.ru') {
@@ -51,7 +91,31 @@
           alt=""
         /></div
     ></noscript>
-    <div id="app"></div>
+    <div id="app">
+      <!--seo-fallback-->
+      <main>
+        <h1>Алина — веб-разработчик</h1>
+        <p>
+          Я Алина, живу в Ростове-на-Дону. Делаю сайты, личные кабинеты и мини-приложения для
+          Telegram. Основной стек — JavaScript, Vue, Nuxt и SCSS.
+        </p>
+        <h2>Портфолио</h2>
+        <ul>
+          <li><a href="/case/atelier/">Рулёжка — сайт тюнинг-ателье</a></li>
+          <li><a href="/case/rotor/">Ротор — CRM для мастерской</a></li>
+          <li><a href="/case/dizi/">TürkDiziOnline — Telegram Mini App</a></li>
+          <li><a href="/case/legal/">Юрассистент — поиск по документам</a></li>
+          <li><a href="/case/vet/">Ветеринар — профориентационная игра</a></li>
+        </ul>
+        <p>
+          Telegram:
+          <a href="https://t.me/alina_belayaa">@alina_belayaa</a>
+          · Почта:
+          <a href="mailto:abelaia@sfedu.ru">abelaia@sfedu.ru</a>
+        </p>
+      </main>
+      <!--/seo-fallback-->
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
