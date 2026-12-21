@@ -1,5 +1,5 @@
 <script setup>
-import { image } from '../image'
+import { image, sources } from '../image'
 import { onMounted, onUnmounted, ref } from 'vue'
 const object = ref()
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
@@ -74,7 +74,14 @@ onUnmounted(() => cancelAnimationFrame(frame))
       }
     "
   >
-    <img :src="image('profile/keyring.png')" alt="" draggable="false" />
+    <img
+      :src="image('profile/keyring.png')"
+      :srcset="sources('profile/keyring.png')"
+      sizes="(max-width: 700px) 44vw, min(41vw, 700px)"
+      fetchpriority="high"
+      alt=""
+      draggable="false"
+    />
     <i /><i /><i />
   </button>
 </template>

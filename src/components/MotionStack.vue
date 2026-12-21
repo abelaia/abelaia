@@ -1,5 +1,5 @@
 <script setup>
-import { image } from '../image'
+import { image, sources } from '../image'
 import { computed, ref, onMounted, onUnmounted } from 'vue'
 import { cases } from '../data/stories'
 import logos from '../data/logos.json'
@@ -215,7 +215,14 @@ onUnmounted(() => {
                 ><span>{{ line[1] }}</span
                 ><span>{{ line[2] }}</span>
               </div>
-              <img v-if="p.id === 'rotor'" :src="image('rotor/coupe.png')" alt="" />
+              <img
+                v-if="p.id === 'rotor'"
+                :src="image('rotor/coupe.png')"
+                :srcset="sources('rotor/coupe.png')"
+                sizes="(max-width: 700px) 54vw, min(29vw, 480px)"
+                decoding="async"
+                alt=""
+              />
             </div>
           </div>
           <svg class="pointer" :style="cursor" viewBox="0 0 50 56">

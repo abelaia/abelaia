@@ -117,7 +117,13 @@ onUnmounted(() => window.removeEventListener('keydown', esc))
           >
             <figure v-for="i in ids" :key="i" v-reveal>
               <button :aria-label="'Увеличить — ' + p.slides[i].alt" @click="zoom(i)">
-                <img :src="p.slides[i].src" :alt="p.slides[i].alt" /><span>+</span>
+                <img
+                  loading="lazy"
+                  decoding="async"
+                  :style="{ aspectRatio: p.slides[i].ratio }"
+                  :src="p.slides[i].src"
+                  :alt="p.slides[i].alt"
+                /><span>+</span>
               </button>
               <figcaption>{{ p.slides[i].alt }}</figcaption>
             </figure>
@@ -127,8 +133,20 @@ onUnmounted(() => window.removeEventListener('keydown', esc))
       <a class="nextCase" :href="caseHref(next.id)">
         <div class="peek" :class="next.id + '-tile'">
           <template v-if="next.id === 'dizi'"
-            ><img v-for="i in [1, 0, 2]" :key="i" :src="next.slides[i].src" alt="" /></template
-          ><img v-else :src="next.slides[0].src" alt="" />
+            ><img
+              loading="lazy"
+              v-for="i in [1, 0, 2]"
+              :key="i"
+              :src="next.slides[i].src"
+              alt="" /></template
+          ><img
+            loading="lazy"
+            v-else
+            :src="next.slides[0].src"
+            :srcset="next.slides[0].srcset"
+            sizes="300px"
+            alt=""
+          />
         </div>
         <div class="nextText">
           <span>Следующий проект</span>
@@ -156,7 +174,7 @@ onUnmounted(() => window.removeEventListener('keydown', esc))
           @click="enlarged = !enlarged"
           :aria-label="enlarged ? 'Уменьшить' : 'Увеличить'"
         >
-          <img :src="p.slides[selected].src" :alt="p.slides[selected].alt" />
+          <img loading="lazy" :src="p.slides[selected].src" :alt="p.slides[selected].alt" />
         </button>
       </div>
       <div class="pager">

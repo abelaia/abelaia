@@ -11,6 +11,7 @@ function embeddedImages() {
   for (const dir of readdirSync(root)) {
     for (const file of readdirSync(join(root, dir))) {
       if (!/\.(png|webp)$/.test(file)) continue
+      if (/-\d+\.webp$/.test(file)) continue
       const bytes = readFileSync(join(root, dir, file))
       images[dir + '/' + file] =
         'data:image/' + file.split('.').pop() + ';base64,' + bytes.toString('base64')
@@ -42,7 +43,11 @@ function renderPage(html, page) {
     /<meta\s+name="description"\s+content="[^"]*"\s*\/>/,
     `<meta name="description" content="${description}" />`,
   )
-  next = replaceTag(next, /<link rel="canonical" href="[^"]*" \/>/, `<link rel="canonical" href="${url}" />`)
+  next = replaceTag(
+    next,
+    /<link rel="canonical" href="[^"]*" \/>/,
+    `<link rel="canonical" href="${url}" />`,
+  )
   next = replaceTag(
     next,
     /<meta property="og:title" content="[^"]*" \/>/,
@@ -53,7 +58,11 @@ function renderPage(html, page) {
     /<meta\s+property="og:description"\s+content="[^"]*"\s*\/>/,
     `<meta property="og:description" content="${description}" />`,
   )
-  next = replaceTag(next, /<meta property="og:url" content="[^"]*" \/>/, `<meta property="og:url" content="${url}" />`)
+  next = replaceTag(
+    next,
+    /<meta property="og:url" content="[^"]*" \/>/,
+    `<meta property="og:url" content="${url}" />`,
+  )
   next = replaceTag(
     next,
     /<meta name="twitter:title" content="[^"]*" \/>/,
@@ -116,9 +125,14 @@ export default defineConfig(({ mode }) => {
     define: {
       __EMBEDDED_IMAGES__: single ? JSON.stringify(embeddedImages()) : 'null',
       __FAVICONS__: single
-        ? JSON.stringify(Object.fromEntries(['favicon.svg', 'favicon-light.svg'].map((file) => [
-            file, 'data:image/svg+xml;base64,' + readFileSync(join('public', file)).toString('base64'),
-          ])))
+        ? JSON.stringify(
+            Object.fromEntries(
+              ['favicon.svg', 'favicon-light.svg'].map((file) => [
+                file,
+                'data:image/svg+xml;base64,' + readFileSync(join('public', file)).toString('base64'),
+              ]),
+            ),
+          )
         : 'null',
     },
     build: { outDir: single ? 'dist-single' : 'dist' },

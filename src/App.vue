@@ -1,5 +1,5 @@
 <script setup>
-import { image } from './image'
+import { image, sources } from './image'
 import Keyring from './components/Keyring.vue'
 
 import logos from './data/logos.json'
@@ -194,9 +194,10 @@ function follow(e) {
           <div class="intro">
             <h1>Алина</h1>
             <p>Веб-разработчик</p>
+            <div class="services">Делаю сайты, личные кабинеты и мини-приложения для Telegram.</div>
             <div class="heroLinks">
               <ActionLink href="https://t.me/alina_belayaa" icon="plane" label="Написать в Telegram" />
-              <a class="toWork" :href="homeHref('work')">Мои работы <Icon name="next" /></a>
+              <a class="toWork" :href="homeHref('work')">Работы <Icon name="next" /></a>
             </div>
           </div>
           <Keyring />
@@ -206,25 +207,29 @@ function follow(e) {
         <div class="aboutWrap">
           <section id="about" v-reveal>
             <h2>Обо мне</h2>
-            <figure
-              class="photo"
-              @pointerenter="animateDetail"
-            >
-              <img :src="image('profile/alina.png')" alt="Алина" /><img
+            <figure class="photo" @pointerenter="animateDetail">
+              <img
+                :src="image('profile/alina.png')"
+                :srcset="sources('profile/alina.png')"
+                sizes="(max-width: 700px) min(46vw, 230px), min(26vw, 340px)"
+                decoding="async"
+                alt="Алина"
+              /><img
                 class="sticker"
                 :src="image('profile/pointer.png')"
+                :srcset="sources('profile/pointer.png')"
+                sizes="(max-width: 700px) min(16vw, 80px), min(9vw, 116px)"
+                decoding="async"
                 alt=""
               />
             </figure>
             <div class="bio">
               <p>
-                Я Алина, живу в Ростове-на-Дону. Работаю веб-разработчиком в банке. Делаю сайты,
-                личные кабинеты и мини-приложения для Telegram.
+                Я из Ростова-на-Дону, работаю веб-разработчиком в банке. Делаю CRM для папиной мастерской
+                и участвую в хакатонах. На одном мы с командой победили, на другом я была ментором и
+                членом жюри.
               </p>
-              <p>
-                Вместе с командой выиграла хакатон, а также была ментором и членом жюри. Мой основной
-                стек — JavaScript, Vue, Nuxt и SCSS.
-              </p>
+              <p>Это портфолио я собрала на Vue, опубликовала на GitHub Pages и подключила домен abelaia.ru.</p>
             </div>
           </section>
         </div>
@@ -260,7 +265,7 @@ function follow(e) {
                 ><span class="caseOpen" aria-hidden="true"
                   ><b>Кейс</b><i><Icon name="out" /></i></span
               ></span>
-              <Showpiece :p="p" />
+              <Showpiece :p="p" defer />
             </a>
           </div>
         </section>
@@ -289,7 +294,10 @@ function follow(e) {
       <div class="post">
         <div>
           <h2>Контакты</h2>
-          <p>Расскажите, что хотите сделать.<br />Можно начать с пары строк или ссылки на пример.</p>
+          <p>
+            Что хотите сделать и для кого?<br />Можно прислать пару строк, набросок или ссылку на похожий
+            сайт.
+          </p>
         </div>
         <div class="channels">
           <a href="https://t.me/alina_belayaa"
